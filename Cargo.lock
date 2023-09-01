@@ -526,6 +526,7 @@ version = "0.1.0"
 dependencies = [
  "anchor-lang 0.28.0",
  "anchor-spl 0.28.0",
+ "clob",
  "conditional_vault",
 ]
 
@@ -535,7 +536,6 @@ version = "0.1.0"
 dependencies = [
  "anchor-lang 0.26.0",
  "anchor-spl 0.26.0",
- "clob",
 ]
 
 [[package]]
@@ -768,8 +768,6 @@ dependencies = [
 [[package]]
 name = "clob"
 version = "0.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "576a064280ab0ad8dc2e030aa5d03950aeb9a6834bc7c3a3d1111af3d8684a7f"
 dependencies = [
  "anchor-lang 0.28.0",
  "anchor-spl 0.28.0",
