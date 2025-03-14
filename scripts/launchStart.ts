@@ -1,9 +1,6 @@
-import { Keypair, Transaction } from "@solana/web3.js";
+import { Keypair, PublicKey, Transaction } from "@solana/web3.js";
 import * as anchor from "@coral-xyz/anchor";
-import {
-  getLaunchAddr,
-  LaunchpadClient,
-} from "@metadaoproject/futarchy/v0.4";
+import { getLaunchAddr, LaunchpadClient } from "@metadaoproject/futarchy/v0.4";
 import { homedir } from "os";
 import { join } from "path";
 import fs from "fs";
@@ -34,6 +31,13 @@ const launchAuthorityKeypairPath = await input({
   default: join(homedir(), process.env.LAUNCH_AUTHORITY_KEYPAIR_PATH),
 });
 
+const launchAddr = new PublicKey(
+  await input({
+    message: "Enter the launch address",
+    default: process.env.LAUNCH_ADDRESS,
+  })
+);
+
 const launchpad: LaunchpadClient = LaunchpadClient.createClient({ provider });
 
 async function main() {
@@ -51,20 +55,13 @@ async function main() {
     launchAuthorityKeypair.publicKey.toBase58()
   );
 
-  const [launchAddr] = getLaunchAddr(
-    launchpad.getProgramId(),
-    launchAuthorityKeypair.publicKey
-  );
-
   console.log("Starting launch...");
 
   const tx = await launchpad
     .startLaunchIx(launchAddr, launchAuthorityKeypair.publicKey)
     .transaction();
 
-  await sendAndConfirmTransaction(tx, "Start launch", [
-    launchAuthorityKeypair,
-  ]);
+  await sendAndConfirmTransaction(tx, "Start launch", [launchAuthorityKeypair]);
 
   console.log("Launch started!");
   console.log("Launch address:", launchAddr.toBase58());
@@ -86,20 +83,19 @@ async function sendAndConfirmTransaction(
     await provider.connection.getLatestBlockhash()
   ).blockhash;
   tx.partialSign(payer, ...signers);
-  const txHash = await provider.connection.sendRawTransaction(tx.serialize(), {
-    skipPreflight: true,
-  });
+  const txHash = await provider.connection.sendRawTransaction(tx.serialize());
   console.log(`${label} transaction sent:`, txHash);
 
   await provider.connection.confirmTransaction(txHash, "confirmed");
   const txStatus = await provider.connection.getTransaction(txHash, {
     maxSupportedTransactionVersion: 0,
+    commitment: "confirmed",
   });
   if (txStatus?.meta?.err) {
     throw new Error(
       `Transaction failed: ${txHash}\nError: ${JSON.stringify(
         txStatus?.meta?.err
-      )}`
+      )}\n\n${txStatus?.meta?.logMessages?.join("\n")}`
     );
   }
   console.log(`${label} transaction confirmed`);
