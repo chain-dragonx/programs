@@ -270,9 +270,6 @@ export type PriceBasedUnlock = {
           name: "currentAuthority";
           isMut: false;
           isSigner: true;
-          docs: [
-            "Only the current locker authority can change the locker authority",
-          ];
         },
       ];
       args: [
@@ -409,6 +406,26 @@ export type PriceBasedUnlock = {
     },
   ];
   types: [
+    {
+      name: "CommonFields";
+      type: {
+        kind: "struct";
+        fields: [
+          {
+            name: "slot";
+            type: "u64";
+          },
+          {
+            name: "unixTimestamp";
+            type: "i64";
+          },
+          {
+            name: "lockerSeqNum";
+            type: "u64";
+          },
+        ];
+      };
+    },
     {
       name: "ChangeLockerAuthorityParams";
       type: {
@@ -1112,9 +1129,6 @@ export const IDL: PriceBasedUnlock = {
           name: "currentAuthority",
           isMut: false,
           isSigner: true,
-          docs: [
-            "Only the current locker authority can change the locker authority",
-          ],
         },
       ],
       args: [
@@ -1251,6 +1265,26 @@ export const IDL: PriceBasedUnlock = {
     },
   ],
   types: [
+    {
+      name: "CommonFields",
+      type: {
+        kind: "struct",
+        fields: [
+          {
+            name: "slot",
+            type: "u64",
+          },
+          {
+            name: "unixTimestamp",
+            type: "i64",
+          },
+          {
+            name: "lockerSeqNum",
+            type: "u64",
+          },
+        ],
+      },
+    },
     {
       name: "ChangeLockerAuthorityParams",
       type: {
